@@ -7,3 +7,37 @@ class Client(models.Model):
 
     def __str__(self):
         return self.display_name
+
+class Client(models.Model):
+    display_name = models.CharField(max_length=200)
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    street_address = models.CharField(max_length=200, blank=True)
+    apartment_or_suite = models.CharField(max_length=50, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    state_or_region = models.CharField(max_length=100, blank=True)
+    postal_code = models.CharField(max_length=20, blank=True)
+    country = models.CharField(max_length=100, blank=True)
+
+    def __str__(self):
+        return self.display_name
+
+
+class ClientDocument(models.Model):
+    class Kind(models.TextChoices):
+        ID = "id", "ID"
+        W2 = "w2", "W-2"
+        FORM_1099 = "1099", "1099"
+        OTHER = "other", "Other"
+
+    client = models.ForeignKey(
+        Client,
+        on_delete=models.CASCADE,
+        related_name="documents",
+    )
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    file = models.FileField(upload_to="client_documents/%Y/%m/")
+    tax_year = models.PositiveSmallIntegerField(blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.client.display_name} — {self.get_kind_display()}"
