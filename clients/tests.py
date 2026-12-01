@@ -25,3 +25,15 @@ class ClientAdminSearchTests(TestCase):
 
         self.assertContains(response, "Example Bakery")
         self.assertNotContains(response, "River Dental")
+    
+    def test_deleting_preparer_keeps_client_record(self):
+        preparer = get_user_model().objects.create_user(username="test_preparer")
+        client = Client.objects.create(
+            display_name="Example Bakery",
+            assigned_preparer=preparer,
+        )
+
+        preparer.delete()
+        client.refresh_from_db()
+
+        self.assertIsNone(client.assigned_preparer_id)
