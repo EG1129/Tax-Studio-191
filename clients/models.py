@@ -51,3 +51,21 @@ class ClientDocument(models.Model):
 
     def __str__(self):
         return f"{self.client.display_name} — {self.get_kind_display()}"
+    
+
+class ClientNote(models.Model):
+    class Kind(models.TextChoices):
+        NOTE = "note", "Note"
+        ALERT = "alert", "Alert"
+
+    client = models.ForeignKey(
+        Client,
+        on_delete=models.CASCADE,
+        related_name="notes",
+    )
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.NOTE)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.get_kind_display()} — {self.client.display_name}"
