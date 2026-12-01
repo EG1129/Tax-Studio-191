@@ -1,15 +1,30 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-
-from .models import Client
+from .models import Client, ClientNote
 
 
 class ClientModelTests(TestCase):
+    
     def test_saved_client_displays_its_name(self):
         client = Client.objects.create(display_name="Example Bakery")
         saved_client = Client.objects.get(pk=client.pk)
         self.assertEqual(str(saved_client), "Example Bakery")
+
+
+    def test_client_notes_include_own_note_and_alert(self):
+        bakery = Client.objects.create(display_name="Example Bakery")
+        dental = Client.objects.create(display_name="River Dental")
+
+        note = bakery.notes.create(message="Prefers email.")
+        alert = bakery.notes.create(
+            kind=ClientNote.Kind.ALERT,
+            message="Confirm mailing address.",
+        )
+        dental.notes.create(message="Call after noon.")
+
+        self.assertEqual(note.kind, ClientNote.Kind.NOTE)
+        self.assertCountEqual(bakery.notes.all(), [note, alert])
 # Create your tests here.
 
 class ClientAdminSearchTests(TestCase):
